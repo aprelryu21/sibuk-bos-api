@@ -85,6 +85,18 @@ def extract_pdf():
                         continue
 
                     cleaned_cells = [re.sub(r"\s+", " ", str(c or "")).strip() for c in row]
+                    upper_cells = [c.upper() for c in cleaned_cells]
+
+                    if any("NO. BUKTI" in c or "NO.BUKTI" in c for c in upper_cells) and any("URAIAN" in c for c in upper_cells):
+                        for i, c in enumerate(upper_cells):
+                            if "TANGGAL" in c: col_map["tgl"] = i
+                            elif "KEGIATAN" in c: col_map["keg"] = i
+                            elif "REKENING" in c: col_map["rek"] = i
+                            elif "BUKTI" in c: col_map["bukti"] = i
+                            elif "URAIAN" in c: col_map["uraian"] = i
+                            elif "PENGELUARAN" in c: col_map["keluar"] = i
+                        continue
+
                     if "4" in cleaned_cells and "5" in cleaned_cells and "7" in cleaned_cells:
                         idx_map = {val: i for i, val in enumerate(cleaned_cells) if val in ["1", "2", "3", "4", "5", "7"]}
                         if len(idx_map) == 6:
@@ -107,6 +119,17 @@ def extract_pdf():
                     no_bukti = re.sub(r"\s+", "", str(row[col_map["bukti"]] or ""))
                     uraian = re.sub(r"\s+", " ", str(row[col_map["uraian"]] or "")).strip()
                     pengeluaran_str = str(row[col_map["keluar"]] or "0").strip()
+
+                    if not re.match(r"^(BBU|BPU|BNU)\d+", no_bukti, re.IGNORECASE):
+                        for i, c in enumerate(cleaned_cells):
+                            c_nospace = re.sub(r"\s+", "", c)
+                            if re.match(r"^(BBU|BPU|BNU)\d+", c_nospace, re.IGNORECASE):
+                                no_bukti = c_nospace
+                                if i + 1 < len(cleaned_cells):
+                                    uraian = cleaned_cells[i + 1]
+                                if i + 3 < len(cleaned_cells):
+                                    pengeluaran_str = cleaned_cells[i + 3]
+                                break
 
                     if no_bukti == "4" and uraian == "5":
                         continue
