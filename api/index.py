@@ -70,6 +70,8 @@ def extract_pdf():
                         "horizontal_strategy": "lines",
                         "explicit_horizontal_lines": date_lines
                     })
+                    if not table:
+                        table = page.extract_table()
                 else:
                     table = page.extract_table()
 
@@ -100,7 +102,7 @@ def extract_pdf():
                         continue
                     if uraian_lower in ["bunga bank", "pajak bunga"]:
                         continue
-                    if uraian_lower.startswith("terima pph") or uraian_lower.startswith("terima ppn") or uraian_lower.startswith("terima pajak"):
+                    if uraian_lower.startswith("terima pph") or uraian_lower.startswith("terima ppn") or uraian_lower.startswith("terima pajak") or uraian_lower.startswith("terima dana"):
                         continue
 
                     # 2. ATURAN PAJAK (Baris tanpa No. Bukti / Setor Pajak)
