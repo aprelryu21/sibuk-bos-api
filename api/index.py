@@ -77,17 +77,36 @@ def extract_pdf():
 
                 if not table:
                     continue
+
+                col_map = {"tgl": 0, "keg": 1, "rek": 2, "bukti": 3, "uraian": 4, "keluar": 6}
                 
                 for row in table:
                     if len(row) < 7:
                         continue
+
+                    cleaned_cells = [re.sub(r"\s+", " ", str(c or "")).strip() for c in row]
+                    if "4" in cleaned_cells and "5" in cleaned_cells and "7" in cleaned_cells:
+                        idx_map = {val: i for i, val in enumerate(cleaned_cells) if val in ["1", "2", "3", "4", "5", "7"]}
+                        if len(idx_map) == 6:
+                            col_map = {
+                                "tgl": idx_map["1"],
+                                "keg": idx_map["2"],
+                                "rek": idx_map["3"],
+                                "bukti": idx_map["4"],
+                                "uraian": idx_map["5"],
+                                "keluar": idx_map["7"]
+                            }
+                            continue
+
+                    if max(col_map.values()) >= len(row):
+                        continue
                     
-                    tanggal = re.sub(r"\s+", "", str(row[0] or ""))
-                    kode_keg = re.sub(r"\s+", "", str(row[1] or ""))
-                    kode_rek = re.sub(r"\s+", " ", str(row[2] or "")).strip()
-                    no_bukti = re.sub(r"\s+", "", str(row[3] or ""))
-                    uraian = re.sub(r"\s+", " ", str(row[4] or "")).strip()
-                    pengeluaran_str = str(row[6] or "0").strip()
+                    tanggal = re.sub(r"\s+", "", str(row[col_map["tgl"]] or ""))
+                    kode_keg = re.sub(r"\s+", "", str(row[col_map["keg"]] or ""))
+                    kode_rek = re.sub(r"\s+", " ", str(row[col_map["rek"]] or "")).strip()
+                    no_bukti = re.sub(r"\s+", "", str(row[col_map["bukti"]] or ""))
+                    uraian = re.sub(r"\s+", " ", str(row[col_map["uraian"]] or "")).strip()
+                    pengeluaran_str = str(row[col_map["keluar"]] or "0").strip()
 
                     if no_bukti == "4" and uraian == "5":
                         continue
